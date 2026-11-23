@@ -70,6 +70,20 @@ internal abstract class PlatformServicesBase : IPlatformServices
 
     /// <inheritdoc/>
     /// <remarks>
+    /// A scroll view, in which the editor grows with its text, since the editor's own scrolling does not fling, unless a
+    /// platform overrides this.
+    /// </remarks>
+    public virtual View CreateTextScroller(Editor editor)
+    {
+        editor.AutoSize = EditorAutoSizeOption.TextChanges;
+        return new ScrollView { Content = editor };
+    }
+
+    /// <inheritdoc/>
+    public abstract ISearchableTextView CreateSearchableTextView(Editor editor);
+
+    /// <inheritdoc/>
+    /// <remarks>
     /// Does nothing, unless a platform overrides this.
     /// </remarks>
     public virtual void IsSensitiveContentVisible(bool isShown)

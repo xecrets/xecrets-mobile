@@ -73,6 +73,20 @@ internal interface IPlatformServices
     (double Left, double Right) GetWindowGaps(VisualElement view);
 
     /// <summary>
+    /// Creates the view that has the text of an editor scrolled, which holds the editor.
+    /// </summary>
+    /// <param name="editor">The editor.</param>
+    /// <returns>The view.</returns>
+    View CreateTextScroller(Editor editor);
+
+    /// <summary>
+    /// Creates the searchable text of a laid out editor held by the view from <see cref="CreateTextScroller"/>.
+    /// </summary>
+    /// <param name="editor">The laid out editor.</param>
+    /// <returns>The searchable text, which the caller disposes.</returns>
+    ISearchableTextView CreateSearchableTextView(Editor editor);
+
+    /// <summary>
     /// Tells whether sensitive content is shown, which is then kept out of the snapshot of the app that the system
     /// saves for switching between apps.
     /// </summary>

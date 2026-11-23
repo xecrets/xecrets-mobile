@@ -45,6 +45,7 @@ using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Handlers;
+using Microsoft.Maui.Platform;
 
 using Xecrets.Mobile.Abstractions;
 using Xecrets.Mobile.Models.Abstractions;
@@ -90,6 +91,9 @@ internal class AndroidServices : PlatformServicesBase
         double density = DeviceDisplay.Current.MainDisplayInfo.Density;
         return (location[0] / density, (platformView.RootView!.Width - location[0] - platformView.Width) / density);
     }
+
+    /// <inheritdoc/>
+    public override ISearchableTextView CreateSearchableTextView(Editor editor) => new AndroidSearchableTextView(editor);
 
     /// <inheritdoc/>
     /// <remarks>

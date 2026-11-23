@@ -33,10 +33,15 @@ using System.Runtime.Versioning;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Handlers;
+using Microsoft.Maui.Platform;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
+using WindowsThickness = Microsoft.UI.Xaml.Thickness;
+
+using Xecrets.Mobile.Abstractions;
+using Xecrets.Mobile.Controls;
 using Xecrets.Mobile.Services;
 using Xecrets.Mobile.Utilities;
 
@@ -50,7 +55,7 @@ internal class WindowsServices : PlatformServicesBase
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="WindowsServices"/> class, and adds the handler mappings of Windows
-    /// for the font weight. Requires a single instance for the app.
+    /// for the font weight and the padding of search entries. Requires a single instance for the app.
     /// </summary>
     public WindowsServices()
     {
@@ -58,6 +63,17 @@ internal class WindowsServices : PlatformServicesBase
             ApplyFontWeight(view, handler.PlatformView, TextBlock.FontWeightProperty));
         ButtonHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), (handler, view) =>
             ApplyFontWeight(view, handler.PlatformView, Control.FontWeightProperty));
+
+        // The text of a search entry starts at the left edge of the box, in line with the texts below and above it.
+        EntryHandler.Mapper.AppendToMapping("Xecrets.SearchTextPadding", (handler, view) =>
+        {
+            if (view is SearchTextEntry)
+            {
+                WindowsThickness padding =
+                    (WindowsThickness)Microsoft.UI.Xaml.Application.Current.Resources["TextControlThemePadding"];
+                handler.PlatformView.Padding = new WindowsThickness(0, padding.Top, padding.Right, padding.Bottom);
+            }
+        });
     }
 
     /// <inheritdoc/>
@@ -67,6 +83,9 @@ internal class WindowsServices : PlatformServicesBase
         double left = platformView.TransformToVisual(null).TransformPoint(default).X;
         return (left, platformView.XamlRoot.Size.Width - left - platformView.ActualWidth);
     }
+
+    /// <inheritdoc/>
+    public override ISearchableTextView CreateSearchableTextView(Editor editor) => new WindowsSearchableTextView(editor);
 
     private static void ApplyFontWeight(
         IView view,

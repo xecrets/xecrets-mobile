@@ -27,11 +27,13 @@
 <pages:PageBase xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                 xmlns:f="clr-namespace:Fonts"
+                xmlns:behaviors="clr-namespace:Xecrets.Mobile.Behaviors"
                 xmlns:controls="clr-namespace:Xecrets.Mobile.Controls"
                 xmlns:pageModels="clr-namespace:Xecrets.Mobile.Models.PageModels;assembly=Xecrets.Mobile.Models"
                 xmlns:pages="clr-namespace:Xecrets.Mobile.Pages"
                 xmlns:system="clr-namespace:System;assembly=System.Runtime"
                 xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+                xmlns:utilities="clr-namespace:Xecrets.Mobile.Utilities"
                 xmlns:modelUtilities="clr-namespace:Xecrets.Mobile.Models.Utilities;assembly=Xecrets.Mobile.Models"
                 x:Class="Xecrets.Mobile.Pages.EditPage"
                 x:ClassModifier="internal"
@@ -47,8 +49,14 @@
     </ContentPage.Behaviors>
     <ContentPage.Resources>
         <ResourceDictionary>
+            <utilities:InvertedBoolConverter x:Key="InvertedBoolConverter" />
             <FontImageSource x:Key="IconSave"
                              Glyph="{x:Static f:FluentUI.save_24_regular}"
+                             FontFamily="{x:Static f:FluentUI.FontFamily}"
+                             Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                             Size="24" />
+            <FontImageSource x:Key="IconSearch"
+                             Glyph="{x:Static f:FluentUI.search_24_regular}"
                              FontFamily="{x:Static f:FluentUI.FontFamily}"
                              Color="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
                              Size="24" />
@@ -63,7 +71,9 @@
             <VerticalStackLayout Padding="{StaticResource FullWidthTextHeaderPadding}">
                 <controls:PageBreadcrumb Text="{Binding Breadcrumb}" />
                 <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}">
-                    <Border Style="{StaticResource PageInformationCardStyle}">
+                    <!-- The search takes the place of the card while it is open, and the card returns when it is closed. -->
+                    <Border Style="{StaticResource PageInformationCardStyle}"
+                            IsVisible="{Binding Search.IsOpen, Converter={StaticResource InvertedBoolConverter}}">
                         <Grid ColumnDefinitions="*,Auto">
                             <VerticalStackLayout Margin="{StaticResource IconRowBodyLeadingMargin}"
                                                  VerticalOptions="Center">
@@ -74,6 +84,12 @@
                             </VerticalStackLayout>
                             <HorizontalStackLayout Grid.Column="1"
                                                    VerticalOptions="Start">
+                                <ImageButton VerticalOptions="Center"
+                                             Background="Transparent"
+                                             MinimumWidthRequest="36"
+                                             Padding="6,8"
+                                             Source="{StaticResource IconSearch}"
+                                             Command="{Binding Search.OpenCommand}" />
                                 <controls:TextFontButtons BindingContext="{Binding Font}" />
                                 <ImageButton VerticalOptions="Center"
                                              Background="Transparent"
@@ -84,19 +100,26 @@
                             </HorizontalStackLayout>
                         </Grid>
                     </Border>
+                    <controls:TextSearchBar BindingContext="{Binding Search}" />
                     <controls:PageMessages MessageText="{Binding MessageText}"
                                            StatusText="{Binding StatusText}" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
-            <!-- The scroll view scrolls the text, since the editor's own scrolling does not fling. -->
-            <ScrollView Grid.Row="1"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource LightSecondaryBackground}, Dark={StaticResource DarkSecondaryBackground}}">
+            <controls:TextScrollHost Grid.Row="1"
+                                     BackgroundColor="{AppThemeBinding Light={StaticResource LightSecondaryBackground}, Dark={StaticResource DarkSecondaryBackground}}">
                 <Editor Text="{Binding Text, Mode=TwoWay}"
+                        CursorPosition="{Binding Search.CaretPosition, Mode=OneWayToSource}"
                         IsSpellCheckEnabled="False"
                         IsTextPredictionEnabled="False"
-                        AutoSize="TextChanges"
                         BackgroundColor="Transparent"
                         FontSize="{Binding Font.FontSize}">
+                    <Editor.Behaviors>
+                        <behaviors:TextSearchHighlightBehavior x:DataType="pages:EditPage"
+                                                               BindingContext="{x:Reference PageRoot}"
+                                                               Result="{Binding Model.Search.Result}"
+                                                               MatchColor="{StaticResource TextMatch}"
+                                                               CurrentMatchColor="{StaticResource CurrentTextMatch}" />
+                    </Editor.Behaviors>
                     <Editor.Triggers>
                         <DataTrigger TargetType="Editor"
                                      Binding="{Binding Font.IsProportionalFont}"
@@ -106,7 +129,7 @@
                         </DataTrigger>
                     </Editor.Triggers>
                 </Editor>
-            </ScrollView>
+            </controls:TextScrollHost>
         </Grid>
         <ActivityIndicator IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"

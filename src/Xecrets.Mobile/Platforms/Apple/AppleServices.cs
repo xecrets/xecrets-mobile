@@ -33,10 +33,12 @@ using System;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Handlers;
+using Microsoft.Maui.Platform;
 
 using UIKit;
 
 using Xecrets.Mobile.Abstractions;
+using Xecrets.Mobile.Controls;
 using Xecrets.Mobile.Models.Abstractions;
 using Xecrets.Mobile.Models.Utilities;
 using Xecrets.Mobile.Services;
@@ -75,6 +77,16 @@ internal abstract class AppleServices : PlatformServicesBase
 
     /// <inheritdoc/>
     /// <remarks>
+    /// The editor itself, which scrolls its text, since an editor as tall as its text lays out and draws all of it,
+    /// which for a text of a couple of megabytes takes more memory than an iPhone allows an app.
+    /// </remarks>
+    public override View CreateTextScroller(Editor editor) => editor;
+
+    /// <inheritdoc/>
+    public override ISearchableTextView CreateSearchableTextView(Editor editor) => new AppleSearchableTextView(editor);
+
+    /// <inheritdoc/>
+    /// <remarks>
     /// The window is covered while the app is in the background and sensitive content is shown, since the snapshot is
     /// taken then.
     /// </remarks>
@@ -96,18 +108,25 @@ internal abstract class AppleServices : PlatformServicesBase
         ButtonHandler.Mapper.AppendToMapping(nameof(ITextStyle.Font), (handler, view) =>
             ApplyFontWeight(view, handler.PlatformView.TitleLabel));
 
-        // Editors show decrypted text, so it is kept from inline predictions and Writing Tools, which have settings of
-        // their own, apart from autocorrection and spell checking.
-        EditorHandler.Mapper.AppendToMapping("Xecrets.ConfigureSensitiveText",(handler, _) =>
+        // Editors show decrypted text, and search entries take text from it, so it is kept from inline predictions and
+        // Writing Tools, which have settings of their own, apart from autocorrection and spell checking.
+        EditorHandler.Mapper.AppendToMapping("Xecrets.ConfigureSensitiveText", (handler, _) =>
+            ConfigureSensitiveText(handler.PlatformView));
+        EntryHandler.Mapper.AppendToMapping("Xecrets.ConfigureSensitiveText", (handler, view) =>
         {
-            if (OperatingSystem.IsIOSVersionAtLeast(17) || OperatingSystem.IsMacCatalyst())
+            if (view is SearchTextEntry)
             {
-                handler.PlatformView.SetInlinePredictionType(UITextInlinePredictionType.No);
+                ConfigureSensitiveText(handler.PlatformView);
             }
+        });
 
-            if (OperatingSystem.IsIOSVersionAtLeast(18) || OperatingSystem.IsMacCatalystVersionAtLeast(18))
+        // The done button that MAUI adds above the keyboard of entries also completes the entry, which finds the next
+        // match of a search, so the search entry gets one that only closes the keyboard. MAUI adds none on Mac Catalyst.
+        EntryHandler.Mapper.AppendToMapping("Xecrets.CloseKeyboardOnly", (handler, view) =>
+        {
+            if (view is SearchTextEntry && handler.PlatformView.InputAccessoryView is not null)
             {
-                handler.PlatformView.WritingToolsBehavior = UIWritingToolsBehavior.None;
+                handler.PlatformView.InputAccessoryView = new KeyboardCloseAccessoryView(handler.PlatformView);
             }
         });
 
@@ -143,6 +162,19 @@ internal abstract class AppleServices : PlatformServicesBase
         UIWindow window = ((MauiUISceneDelegate)scene.Delegate!).Window!;
         _cover.Frame = window.Bounds;
         window.AddSubview(_cover);
+    }
+
+    private static void ConfigureSensitiveText(IUITextInputTraits platformView)
+    {
+        if (OperatingSystem.IsIOSVersionAtLeast(17) || OperatingSystem.IsMacCatalyst())
+        {
+            platformView.SetInlinePredictionType(UITextInlinePredictionType.No);
+        }
+
+        if (OperatingSystem.IsIOSVersionAtLeast(18) || OperatingSystem.IsMacCatalystVersionAtLeast(18))
+        {
+            platformView.SetWritingToolsBehavior(UIWritingToolsBehavior.None);
+        }
     }
 
     private static void ApplyFontWeight(IView view, UILabel platformView)
