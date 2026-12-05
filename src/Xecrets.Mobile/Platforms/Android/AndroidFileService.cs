@@ -164,7 +164,7 @@ internal class AndroidFileService : FileServiceBase
         EnsureReadableFile(filePath);
 
         string resolvedContentType = (string.IsNullOrWhiteSpace(contentType)
-            ? displayName.DetectContentType()
+            ? displayName.ContentTypeFromExtension()
             : contentType).OrAndroidContentType(displayName);
         AndroidUri uri = FileProvider.GetUriForFile(
             Platform.AppContext,

@@ -59,7 +59,7 @@ public interface IPreviewService
     /// <summary>
     /// Makes a decrypted text file the preview, reading the whole file into memory.
     /// </summary>
-    /// <param name="file">The decrypted text file.</param>
+    /// <param name="file">The decrypted text file, in UTF-8 without a byte order mark.</param>
     /// <param name="encryptedWith">What the file is encrypted with.</param>
     Task PrepareTextAsync(DecryptedFileInfo file, EncryptedWithParameters encryptedWith);
 

@@ -107,7 +107,7 @@ internal class AndroidWorkFolderFileLauncher : IWorkFolderFileLauncher
 
         string? contentType = Platform.AppContext.ContentResolver!.GetType(uri);
         return string.IsNullOrEmpty(contentType) || contentType == "application/octet-stream"
-            ? fileName.DetectContentType().OrAndroidContentType(fileName)
+            ? fileName.ContentTypeFromExtension().OrAndroidContentType(fileName)
             : contentType;
     }
 }

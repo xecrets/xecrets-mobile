@@ -63,7 +63,7 @@ internal static class PreviewInfoFactory
         long fileSize,
         FileTimes originalTimes)
     {
-        string contentType = originalFileName.DetectContentType();
+        string contentType = originalFileName.ContentTypeFromExtension();
         if (category == FileCategory.Text && contentType == FileTypeClassifier.UnknownContentType)
         {
             contentType = "text/plain";

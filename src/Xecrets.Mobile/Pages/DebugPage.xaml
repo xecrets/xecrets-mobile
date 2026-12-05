@@ -47,6 +47,19 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Label Text="Text encoding"
+                   HorizontalOptions="Center"
+                   Style="{StaticResource Title1}" />
+
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}">
+                    <Label Text="ANSI code page of text without BOM that is not UTF-8"
+                           Style="{StaticResource Body1Strong}" />
+                    <Picker ItemsSource="{Binding AnsiCodePageNames}"
+                            SelectedIndex="{Binding AnsiCodePageIndex}" />
+                </VerticalStackLayout>
+            </Border>
+
             <Label Text="Crash testing"
                    HorizontalOptions="Center"
                    Style="{StaticResource Title1}" />

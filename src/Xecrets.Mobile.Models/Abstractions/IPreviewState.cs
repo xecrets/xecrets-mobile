@@ -28,6 +28,8 @@
 
 #endregion Copyright and GPL License
 
+using System.Text;
+
 using Xecrets.Core.Models;
 
 using Xecrets.Mobile.Models.Models;
@@ -40,10 +42,15 @@ namespace Xecrets.Mobile.Models.Abstractions;
 public interface IPreviewState
 {
     /// <summary>
-    /// The text of the preview, decoded as UTF-8 unless a byte order mark tells another encoding, or "" if the preview
-    /// holds no text.
+    /// The text of the preview, decoded in <see cref="TextEncoding"/>, or "" if the preview holds no text.
     /// </summary>
     string Text { get; }
+
+    /// <summary>
+    /// The encoding of the text of the preview, as detected when it was decrypted, or as it was last saved in, or null
+    /// if the preview holds no text. Its preamble is the byte order mark that the text starts with, if any.
+    /// </summary>
+    Encoding? TextEncoding { get; }
 
     /// <summary>
     /// The decrypted file of the preview, or <see cref="DecryptedFileInfo.Empty"/> if there is no preview. Its
@@ -66,8 +73,10 @@ public interface IPreviewState
     /// Makes saved text the text of the preview, held in memory, and disposes the temporary file the earlier text was
     /// written to, if any.
     /// </summary>
-    /// <param name="plaintext">The text, encoded as it is saved.</param>
-    void UpdateText(byte[] plaintext);
+    /// <param name="plaintext">The text, as it is saved.</param>
+    /// <param name="textEncoding">The encoding the text is saved in, whose preamble is the byte order mark that the text
+    /// starts with, if any.</param>
+    void UpdateText(byte[] plaintext, Encoding textEncoding);
 
     /// <summary>
     /// Marks the temporary file of the preview, if any, as still in use by another app after the preview is cleared.

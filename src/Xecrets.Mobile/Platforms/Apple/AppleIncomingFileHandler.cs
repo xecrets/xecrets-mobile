@@ -106,7 +106,7 @@ internal static class AppleIncomingFileHandler
             }
 
             string displayName = Path.GetFileName(sourcePath);
-            string contentType = FileTypeClassifier.DetectContentType(displayName);
+            string contentType = FileTypeClassifier.ContentTypeFromExtension(displayName);
             await incomingFileService.ReceiveAsync(
                 new PathIncomingFileSource(sourcePath, displayName, contentType, transientFileStore));
         }

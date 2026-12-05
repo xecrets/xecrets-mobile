@@ -62,6 +62,6 @@ public sealed class ModelExtensionsTests
     [Test]
     public void ContentTypeIsTheSameWithANumberAfterTheExtension()
     {
-        Assert.That("photo.jpg (1)".DetectContentType(), Is.EqualTo("image/jpeg"));
+        Assert.That("photo.jpg (1)".ContentTypeFromExtension(), Is.EqualTo("image/jpeg"));
     }
 }

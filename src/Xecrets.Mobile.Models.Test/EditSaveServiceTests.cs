@@ -192,6 +192,7 @@ public sealed class EditSaveServiceTests
         app.Preview.Current.SetText(
             app.Preview.Current.File with { OriginalTimes = new FileTimes(created, created, created) },
             "text"u8.ToArray(),
+            new UTF8Encoding(false),
             EncryptedWithParameters.Empty);
         app.AddFile("docs/x.axx", "ENC:a.txt\ntext");
         app.Flow.Begin(FlowOrigin.Home, new FileReference("docs/x.axx", "x.axx"));
@@ -212,6 +213,7 @@ public sealed class EditSaveServiceTests
         app.Preview.Current.SetText(
             app.Preview.Current.File,
             "text"u8.ToArray(),
+            new UTF8Encoding(false),
             new EncryptedWithParameters("password", [app.Profile.GetPublicKey()], []));
         app.AddFile("docs/x.axx", "ENC:a.txt\ntext");
         app.Flow.Begin(FlowOrigin.Home, new FileReference("docs/x.axx", "x.axx"));
@@ -309,6 +311,7 @@ public sealed class EditSaveServiceTests
         app.Preview.Current.SetText(
             app.Preview.Current.File with { OriginalTimes = new FileTimes(created, created, created) },
             "text"u8.ToArray(),
+            new UTF8Encoding(false),
             EncryptedWithParameters.Empty);
         app.AddFolder("docs");
         app.Access.PickedFiles.Enqueue("docs/copy.axx");
@@ -331,15 +334,16 @@ public sealed class EditSaveServiceTests
         Assert.That(app.Preview.Current.Text, Is.EqualTo("text"));
     }
 
-    private TestApp CreateEditing(string text, bool usesFolderIds = false) =>
+    private static TestApp CreateEditing(string text, bool usesFolderIds = false) =>
         CreateEditing(text, EncryptedWithParameters.Empty, usesFolderIds);
 
-    private TestApp CreateEditing(string text, EncryptedWithParameters encryptedWith, bool usesFolderIds = false)
+    private static TestApp CreateEditing(string text, EncryptedWithParameters encryptedWith, bool usesFolderIds = false)
     {
         TestApp app = new(usesFolderIds);
         app.Preview.Current.SetText(
             new DecryptedFileInfo("", "a.txt", "text/plain", text.Length, PreviewKind.Text, FileTimes.UtcNow),
             Encoding.UTF8.GetBytes(text),
+            new UTF8Encoding(false),
             encryptedWith);
         return app;
     }

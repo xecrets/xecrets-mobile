@@ -166,7 +166,7 @@ public class MainActivity : MauiAppCompatActivity, IActivityResultCallback
             string name = GetDisplayName(uri);
             return (
                 name,
-                contentResolver.GetType(uri) ?? name.DetectContentType(),
+                contentResolver.GetType(uri) ?? name.ContentTypeFromExtension(),
                 contentResolver.OpenInputStream(uri));
         });
         if (inputStream is null)

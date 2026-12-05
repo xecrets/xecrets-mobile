@@ -72,7 +72,8 @@ internal sealed class EditSaveService(
             return false;
         }
 
-        byte[] plaintext = new UTF8Encoding(false).GetBytes(text);
+        UTF8Encoding textEncoding = new(false);
+        byte[] plaintext = textEncoding.GetBytes(text);
         ITransientFile encrypted = await EncryptToTransientAsync(previewService.Current, plaintext);
         string savedId;
         try
@@ -104,7 +105,7 @@ internal sealed class EditSaveService(
             encrypted.Dispose();
         }
 
-        previewService.Current.UpdateText(plaintext);
+        previewService.Current.UpdateText(plaintext, textEncoding);
 
         // The file is a new one, which on some storage gives it a new id, while the old id refers to the replaced
         // file. The saved file is the one saved over and listed from then on, in place of any entry for the
@@ -147,7 +148,8 @@ internal sealed class EditSaveService(
     /// <inheritdoc/>
     public async Task<bool> SaveCopyAsync(string text)
     {
-        byte[] plaintext = new UTF8Encoding(false).GetBytes(text);
+        UTF8Encoding textEncoding = new(false);
+        byte[] plaintext = textEncoding.GetBytes(text);
         ITransientFile encrypted = await EncryptToTransientAsync(previewService.Current, plaintext);
         FileReference? savedCopy;
         try
@@ -165,7 +167,7 @@ internal sealed class EditSaveService(
             return false;
         }
 
-        previewService.Current.UpdateText(plaintext);
+        previewService.Current.UpdateText(plaintext, textEncoding);
 
         // The saved copy holds the edits, so it is the one saved over and listed from then on, if it was saved in
         // one of My folders. Otherwise, it cannot be changed, and each save is a new copy.

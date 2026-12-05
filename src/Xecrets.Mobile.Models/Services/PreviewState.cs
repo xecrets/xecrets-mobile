@@ -31,6 +31,7 @@
 using System.Text;
 
 using Xecrets.Core.Models;
+using Xecrets.Core.Public;
 
 using Xecrets.Mobile.Models.Abstractions;
 using Xecrets.Mobile.Models.Models;
@@ -49,14 +50,10 @@ internal sealed class PreviewState : IPreviewState
     private ITransientFile? _decryptedFile;
 
     /// <inheritdoc/>
-    public string Text
-    {
-        get
-        {
-            using StreamReader reader = new(new MemoryStream(_plaintext), new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
-            return reader.ReadToEnd();
-        }
-    }
+    public string Text => TextEncoding?.DecodeText(_plaintext) ?? string.Empty;
+
+    /// <inheritdoc/>
+    public Encoding? TextEncoding { get; private set; }
 
     /// <summary>
     /// The text of the preview as it was decrypted or last saved, or empty if the preview holds no text.
@@ -77,13 +74,15 @@ internal sealed class PreviewState : IPreviewState
     /// </summary>
     /// <param name="file">The decrypted file of the preview.</param>
     /// <param name="plaintext">The decrypted text.</param>
+    /// <param name="textEncoding">The encoding of the text, as detected from a sample of it.</param>
     /// <param name="encryptedWith">What the file is encrypted with.</param>
-    public void SetText(DecryptedFileInfo file, byte[] plaintext, EncryptedWithParameters encryptedWith)
+    public void SetText(DecryptedFileInfo file, byte[] plaintext, Encoding textEncoding, EncryptedWithParameters encryptedWith)
     {
         ReleaseDecryptedFile();
         File = file;
         EncryptedWith = encryptedWith;
         _plaintext = plaintext;
+        TextEncoding = textEncoding;
     }
 
     /// <summary>
@@ -95,7 +94,11 @@ internal sealed class PreviewState : IPreviewState
     /// <param name="decryptedFile">The temporary file, which the preview takes over.</param>
     public void SetFile(DecryptedFileInfo file, EncryptedWithParameters encryptedWith, ITransientFile decryptedFile)
     {
-        SetText(file, [], encryptedWith);
+        ReleaseDecryptedFile();
+        File = file;
+        EncryptedWith = encryptedWith;
+        _plaintext = [];
+        TextEncoding = null;
         _decryptedFile = decryptedFile;
     }
 
@@ -110,10 +113,11 @@ internal sealed class PreviewState : IPreviewState
     }
 
     /// <inheritdoc/>
-    public void UpdateText(byte[] plaintext)
+    public void UpdateText(byte[] plaintext, Encoding textEncoding)
     {
         ReleaseDecryptedFile();
         _plaintext = plaintext;
+        TextEncoding = textEncoding;
         File = File with { FilePath = string.Empty, FileSize = _plaintext.Length };
     }
 
@@ -128,6 +132,7 @@ internal sealed class PreviewState : IPreviewState
     {
         ReleaseDecryptedFile();
         _plaintext = [];
+        TextEncoding = null;
         File = DecryptedFileInfo.Empty;
         EncryptedWith = EncryptedWithParameters.Empty;
     }

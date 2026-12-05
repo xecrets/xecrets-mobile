@@ -35,6 +35,8 @@ using Xecrets.Mobile.Models.Abstractions;
 using Xecrets.Mobile.Models.Models;
 using Xecrets.Mobile.Models.Utilities;
 
+using AppTexts = Xecrets.Texts.Texts;
+
 namespace Xecrets.Mobile.Models;
 
 /// <summary>
@@ -261,16 +263,7 @@ internal static class Extensions
     /// </summary>
     /// <param name="size">The size in bytes.</param>
     /// <returns>The size text.</returns>
-    public static string ToSizeText(this long size) => size switch
-    {
-        < 1L << 10 => string.Format(MobileTexts.FileSizeFormat, ToNumberText(size, "N0")),
-        < 1L << 20 => string.Format(MobileTexts.FileSizeKilobytesFormat, ToUnitsText(size, 10)),
-        < 1L << 30 => string.Format(MobileTexts.FileSizeMegabytesFormat, ToUnitsText(size, 20)),
-        _ => string.Format(MobileTexts.FileSizeGigabytesFormat, ToUnitsText(size, 30)),
-    };
-
-    // The size in units of two to the power of the shift, with at most one decimal.
-    private static string ToUnitsText(long size, int shift) => ToNumberText(size / (double)(1L << shift), "#,0.#");
+    public static string ToSizeText(this long size) => AppTexts.FileSize(size);
 
     // A culture that separates the digit groups with spaces gets non-breaking ones, keeping the number on one line.
     private static string ToNumberText<T>(T number, string format) where T : IFormattable =>

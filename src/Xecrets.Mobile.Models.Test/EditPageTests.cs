@@ -32,7 +32,6 @@ using System.Text;
 
 using NUnit.Framework;
 
-using Xecrets.Common.Models;
 using Xecrets.Core.Models;
 using Xecrets.Mobile.Models.Models;
 using Xecrets.Mobile.Models.PageModels;
@@ -176,7 +175,7 @@ public sealed class EditPageTests
             MobileTexts.BreadcrumbPreview,
             MobileTexts.BreadcrumbEdit)));
         Assert.That(page.FileNameText, Is.EqualTo("a.txt"));
-        Assert.That(page.MetadataText, Is.EqualTo($"text/plain {string.Format(MobileTexts.FileSizeFormat, 4)}"));
+        Assert.That(page.MetadataText, Is.EqualTo($"{string.Format(MobileTexts.FileSizeFormat, 4)}, text/plain, utf-8"));
     }
 
     [Test]
@@ -188,7 +187,7 @@ public sealed class EditPageTests
 
         await page.SaveCommand.ExecuteAsync(null);
 
-        Assert.That(page.MetadataText, Is.EqualTo($"text/plain {string.Format(MobileTexts.FileSizeFormat, 6)}"));
+        Assert.That(page.MetadataText, Is.EqualTo($"{string.Format(MobileTexts.FileSizeFormat, 6)}, text/plain, utf-8"));
     }
 
     private static async Task<EditPageModel> OpenAsync(TestApp app)
@@ -200,7 +199,7 @@ public sealed class EditPageTests
 
     private static string SourceText(TestApp app) => Encoding.UTF8.GetString(app.Access.Files["docs/x.axx"]);
 
-    private TestApp CreateEditingSource()
+    private static TestApp CreateEditingSource()
     {
         TestApp app = CreateEditing();
         app.AddFolder("docs");
@@ -209,10 +208,10 @@ public sealed class EditPageTests
         return app;
     }
 
-    private TestApp CreateEditing()
+    private static TestApp CreateEditing()
     {
         TestApp app = new();
-        app.Preview.Current.SetText(new DecryptedFileInfo("", "a.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow), "text"u8.ToArray(), EncryptedWithParameters.Empty);
+        app.Preview.Current.SetText(new DecryptedFileInfo("", "a.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow), "text"u8.ToArray(), new UTF8Encoding(false), EncryptedWithParameters.Empty);
         return app;
     }
 }

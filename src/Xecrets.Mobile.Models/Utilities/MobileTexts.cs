@@ -218,14 +218,6 @@ public static class MobileTexts
 
     public static string EncryptToShareDescription => "Enter a new password for the encrypted copy. Send the password by a different means than the file.";
 
-    public static string FileSizeFormat => "{0} bytes";
-
-    public static string FileSizeGigabytesFormat => "{0} GB";
-
-    public static string FileSizeKilobytesFormat => "{0} KB";
-
-    public static string FileSizeMegabytesFormat => "{0} MB";
-
     public static string FileStateAll => "All";
 
     public static string FileStateDecrypted => "Decrypted";
@@ -449,6 +441,14 @@ public static class MobileTexts
 
     public static string FileEncryptionUrl => AppTexts.FileEncryptionUrl;
 
+    public static string FileSizeFormat => AppTexts.FileSizeFormat;
+
+    public static string FileSizeGigabytesFormat => AppTexts.FileSizeGigabytesFormat;
+
+    public static string FileSizeKilobytesFormat => AppTexts.FileSizeKilobytesFormat;
+
+    public static string FileSizeMegabytesFormat => AppTexts.FileSizeMegabytesFormat;
+
     // "Set up a local profile"
     public static string HeadingCreateUserFirstTimeSetup => AppTexts.HeadingCreateUserFirstTimeSetup;
 
@@ -482,6 +482,9 @@ public static class MobileTexts
     public static string SignInHeading => AppTexts.SignInHeading;
 
     public static string SiteUrl => AppTexts.SiteUrl;
+
+    // The charset of text that starts with a byte order mark, shown after the MIME type, such as "utf-16 (BOM)".
+    public static string TextEncodingWithByteOrderMarkFormat => AppTexts.TextEncodingWithByteOrderMarkFormat;
 
     // "Not used for sending emails. It's an identifier for your local profile in the software and for sharing with others."
     public static string ToolTipEmail => AppTexts.ToolTipEmail;

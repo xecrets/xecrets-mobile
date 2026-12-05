@@ -28,6 +28,8 @@
 
 #endregion Copyright and GPL License
 
+using System.Text;
+
 using Xecrets.Core.Abstractions;
 using Xecrets.Core.Models;
 using Xecrets.Core.Public;
@@ -47,7 +49,8 @@ internal sealed class PreviewService(
     PreviewState previewState,
     DecryptionPasswordRequestState passwordRequestState,
     RunningOperation runningOperation,
-    ICrashLogService crashLogService)
+    ICrashLogService crashLogService,
+    IAnsiEncodingService ansiEncodingService)
     : IPreviewService
 {
     /// <inheritdoc/>
@@ -63,7 +66,7 @@ internal sealed class PreviewService(
     public async Task PrepareTextAsync(DecryptedFileInfo file, EncryptedWithParameters encryptedWith)
     {
         byte[] plaintext = await File.ReadAllBytesAsync(file.FilePath);
-        previewState.SetText(file with { FilePath = "" }, plaintext, encryptedWith);
+        previewState.SetText(file with { FilePath = "" }, plaintext, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), encryptedWith);
     }
 
     /// <inheritdoc/>
@@ -236,6 +239,7 @@ internal sealed class PreviewService(
         InMemoryOrFileStream output = new(
             session.OriginalFileName.WithoutCopyNumber(),
             new Dictionary<FileCategory, long> { [FileCategory.Text] = PreviewInfoFactory.MaxInlineTextSizeBytes },
+            ansiEncodingService.Encoding,
             () =>
             {
                 decryptedFile = transientFileService.CreateHandoffFile(session.OriginalFileName);
@@ -264,7 +268,7 @@ internal sealed class PreviewService(
                 output.Category,
                 output.Data.Length,
                 CreateTimes(session));
-            previewState.SetText(text, output.Data.ToArray(), session.EncryptedWithParameters);
+            previewState.SetText(text, output.Data.ToArray(), output.TextEncoding!, session.EncryptedWithParameters);
             return PreviewPreparationStatus.Prepared;
         }
 

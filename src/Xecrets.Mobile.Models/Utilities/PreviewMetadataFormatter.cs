@@ -31,6 +31,8 @@
 
 using Xecrets.Mobile.Models.Abstractions;
 
+using AppTexts = Xecrets.Texts.Texts;
+
 namespace Xecrets.Mobile.Models.Utilities;
 
 /// <summary>
@@ -39,9 +41,13 @@ namespace Xecrets.Mobile.Models.Utilities;
 internal static class PreviewMetadataFormatter
 {
     /// <summary>
-    /// Describes the type and size of the file being previewed.
+    /// Describes the size and type of the file being previewed, and the charset of text held in memory.
     /// </summary>
     /// <param name="state">The preview.</param>
-    /// <returns>The MIME type and the size text of the file.</returns>
-    public static string Format(IPreviewState state) => $"{state.File.ContentType} {state.File.FileSize.ToSizeText()}";
+    /// <returns>The size text, the MIME type and any charset of the file.</returns>
+    public static string Format(IPreviewState state) => AppTexts.FileMetadata(
+        state.File.ContentType,
+        state.TextEncoding?.WebName ?? string.Empty,
+        state.TextEncoding?.Preamble.Length > 0,
+        state.File.FileSize);
 }

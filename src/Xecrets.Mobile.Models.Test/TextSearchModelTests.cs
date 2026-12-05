@@ -28,6 +28,8 @@
 
 #endregion Copyright and GPL License
 
+using System.Text;
+
 using NUnit.Framework;
 
 using Xecrets.Core.Models;
@@ -310,6 +312,7 @@ public sealed class TextSearchModelTests
         app.Preview.Current.SetText(
             new DecryptedFileInfo("", "a.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow),
             "text"u8.ToArray(),
+            new UTF8Encoding(false),
             EncryptedWithParameters.Empty);
         EditPageModel page = app.CreateEditPage();
         await page.InitializeCommand.ExecuteAsync(null);

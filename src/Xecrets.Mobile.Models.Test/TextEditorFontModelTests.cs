@@ -28,6 +28,8 @@
 
 #endregion Copyright and GPL License
 
+using System.Text;
+
 using NUnit.Framework;
 
 using Xecrets.Core.Models;
@@ -126,7 +128,7 @@ public sealed class TextEditorFontModelTests
         {
             using TestApp app = new();
             app.ProfileSettings.TextEditor.ProportionalFont = true;
-            app.Preview.Current.SetText(new DecryptedFileInfo(path, "a.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow), "text"u8.ToArray(), EncryptedWithParameters.Empty);
+            app.Preview.Current.SetText(new DecryptedFileInfo(path, "a.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow), "text"u8.ToArray(), new UTF8Encoding(false), EncryptedWithParameters.Empty);
             EditPageModel page = app.CreateEditPage();
 
             await page.InitializeCommand.ExecuteAsync(null);

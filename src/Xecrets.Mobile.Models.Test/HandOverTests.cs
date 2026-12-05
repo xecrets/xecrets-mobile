@@ -28,9 +28,10 @@
 
 #endregion Copyright and GPL License
 
+using System.Text;
+
 using NUnit.Framework;
 
-using Xecrets.Common.Models;
 using Xecrets.Core.Models;
 using Xecrets.Mobile.Models.Abstractions;
 using Xecrets.Mobile.Models.Models;
@@ -127,7 +128,7 @@ public sealed class HandOverTests
         using TestApp app = new();
         app.Flow.Begin(origin);
         string path = CreateFile(_directory, "a.txt");
-        app.Preview.Current.SetText(new DecryptedFileInfo(path, "a.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow), "text"u8.ToArray(), EncryptedWithParameters.Empty);
+        app.Preview.Current.SetText(new DecryptedFileInfo(path, "a.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow), "text"u8.ToArray(), new UTF8Encoding(false), EncryptedWithParameters.Empty);
         PreviewPageModel page = new(
             app.Preview,
             null!,

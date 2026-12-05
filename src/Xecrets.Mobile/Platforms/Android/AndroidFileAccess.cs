@@ -630,7 +630,7 @@ internal sealed class AndroidFileAccess(WorkFolderStorage storage, ICrashLogServ
     private static string GetCreateDocumentType(string fileName) =>
         fileName.IsEncrypted()
             ? "application/octet-stream"
-            : FileTypeClassifier.DetectContentType(fileName).OrAndroidContentType(fileName);
+            : FileTypeClassifier.ContentTypeFromExtension(fileName).OrAndroidContentType(fileName);
 
     private static Task<Intent?> StartPickerAsync(Intent intent) =>
         ((MainActivity)Platform.CurrentActivity!).StartDocumentPickerAsync(intent);

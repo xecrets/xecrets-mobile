@@ -113,6 +113,7 @@ public sealed class PreviewPageTests
         app.Preview.Current.SetText(
             app.Preview.Current.File with { OriginalTimes = original },
             Encoding.UTF8.GetBytes(app.Preview.Current.Text),
+            new UTF8Encoding(false),
             EncryptedWithParameters.Empty);
         app.Access.PickedFiles.Enqueue("docs/a.txt");
 
@@ -159,7 +160,7 @@ public sealed class PreviewPageTests
         using TestApp app = new();
         PreviewPageModel page = await CreatePageAsync(app, new TestFileService(hasExternalViewer: true), 4);
         byte[] decrypted = [.. Encoding.Unicode.Preamble, .. Encoding.Unicode.GetBytes("Räksmörgås")];
-        app.Preview.Current.SetText(app.Preview.Current.File, [.. decrypted], EncryptedWithParameters.Empty);
+        app.Preview.Current.SetText(app.Preview.Current.File, [.. decrypted], Encoding.Unicode, EncryptedWithParameters.Empty);
         app.Access.PickedFiles.Enqueue("docs/a.txt");
 
         Assert.That(app.Transient.RemainingFiles(), Is.Empty);
@@ -192,6 +193,7 @@ public sealed class PreviewPageTests
         app.Preview.Current.SetText(
             new DecryptedFileInfo("", "b.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow),
             "text"u8.ToArray(),
+            new UTF8Encoding(false),
             EncryptedWithParameters.Empty);
 
         Assert.That(app.Transient.RemainingFiles(), Is.Empty);
@@ -243,7 +245,7 @@ public sealed class PreviewPageTests
             FileTimes.UtcNow);
         if (file.Kind == PreviewKind.Text)
         {
-            app.Preview.Current.SetText(file, File.ReadAllBytes(path), EncryptedWithParameters.Empty);
+            app.Preview.Current.SetText(file, File.ReadAllBytes(path), new UTF8Encoding(false), EncryptedWithParameters.Empty);
         }
         else
         {
@@ -258,7 +260,8 @@ public sealed class PreviewPageTests
             app.Preview.Current,
             new DecryptionPasswordRequestState(),
             app.Running,
-            app.CrashLog);
+            app.CrashLog,
+            new AnsiEncodingService());
         PreviewPageModel page = new(
             preview,
             new DecryptedFileViewer(fileService),

@@ -176,7 +176,7 @@ public sealed class PendingFileTests
         TestUserInterfaceService userInterface = new() { CanProcessIncomingFiles = true, CanReceiveIncomingFiles = true };
         TestProfileService profile = new();
         TestCoreServices core = new();
-        PreviewService preview = new(core, profile, transient, new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(core, profile, transient, new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
         IncomingFileService incoming = new(profile,preview,
             new EncryptionPreparationService(new EncryptRequestFactory(profile, new RunningOperation(new ScriptedUserInterface())), profile, transient, core, new RunningOperation(new ScriptedUserInterface())), new FlowContext(), core, new FakeCrashLogService(), userInterface);
         await incoming.ReceiveAsync(new TestIncomingFileSource(async () =>
@@ -206,7 +206,7 @@ public sealed class PendingFileTests
         TestUserInterfaceService userInterface = new() { CanProcessIncomingFiles = true, CanReceiveIncomingFiles = true };
         TestProfileService profile = new() { IsAuthenticated = true, KnowsPassword = false };
         TestCoreServices core = new();
-        PreviewService preview = new(core, profile, transient, new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(core, profile, transient, new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
         IncomingFileService incoming = new(profile, preview, null!, new FlowContext(), core, new FakeCrashLogService(), userInterface);
         await incoming.ReceiveAsync(new TestIncomingFileSource(async () =>
         {
@@ -299,7 +299,7 @@ public sealed class PendingFileTests
         ITransientFile encryptedFile = transient.CreateEncryptedInputFile("input.axx");
         await File.WriteAllTextAsync(encryptedFile.FilePath, "input");
         TestProfileService profile = new() { IsAuthenticated = true };
-        PreviewService preview = new(new TestCoreServices(), profile, transient, new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(new TestCoreServices(), profile, transient, new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
 
         Assert.That(await preview.PrepareImportedAsync(encryptedFile), Is.EqualTo(PreviewPreparationStatus.Prepared));
         await WhenSweptAsync(transient);
@@ -313,7 +313,7 @@ public sealed class PendingFileTests
         TransientFileService transient = CreateTransientService();
         ITransientFile encryptedFile = transient.CreateEncryptedInputFile("input.axx");
         await File.WriteAllTextAsync(encryptedFile.FilePath, "input");
-        PreviewService preview = new(new TestCoreServices(), new TestProfileService(), transient, new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(new TestCoreServices(), new TestProfileService(), transient, new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
 
         Assert.That(await preview.PrepareImportedAsync(encryptedFile), Is.EqualTo(PreviewPreparationStatus.WrongPassword));
         await WhenSweptAsync(transient);
@@ -331,7 +331,7 @@ public sealed class PendingFileTests
         ITransientFile encryptedFile = transient.CreateEncryptedInputFile("input.axx");
         await File.WriteAllTextAsync(encryptedFile.FilePath, "input");
         DecryptionPasswordRequestState request = new();
-        PreviewService preview = new(new TestCoreServices(), new TestProfileService(), transient, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(new TestCoreServices(), new TestProfileService(), transient, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
         await preview.PrepareImportedAsync(encryptedFile);
         EnterPasswordPageModel page = new(preview, new TestWorkFolderOperationService(), new TestProfileService(), null!, new RunningOperation(new ScriptedUserInterface()), new TestUserInterfaceService());
 
@@ -361,7 +361,7 @@ public sealed class PendingFileTests
             File.Delete(path);
         }
 
-        PreviewService preview = new(null!, null!, transient, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(null!, null!, transient, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
         TestUserInterfaceService userInterface = new();
         EnterPasswordPageModel page = new(
             preview, new TestWorkFolderOperationService(), new TestProfileService(), null!,
@@ -391,7 +391,7 @@ public sealed class PendingFileTests
         DecryptionPasswordRequestState request = new();
         TestProfileService profile = new();
         PreviewState state = new();
-        PreviewService preview = new(new TestCoreServices(), profile, transient, state, request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(new TestCoreServices(), profile, transient, state, request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
         Assert.That(await preview.PrepareImportedAsync(encryptedFile), Is.EqualTo(PreviewPreparationStatus.WrongPassword));
 
         TestUserInterfaceService userInterface = new();
@@ -424,7 +424,7 @@ public sealed class PendingFileTests
         using FakeTransientFileService transient = new();
         DecryptionPasswordRequestState request = new();
         request.Set(transient.CreateEncryptedInputFile("old.axx"));
-        PreviewService preview = new(null!, profile, null!, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(null!, profile, null!, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
 
         Assert.That(await preview.PrepareImportedAsync(transient.CreateIncomingFile("missing.axx")),
             Is.EqualTo(PreviewPreparationStatus.Cancelled));
@@ -435,7 +435,7 @@ public sealed class PendingFileTests
     public async Task UnreadableImportedInputIsNotTreatedAsMissing()
     {
         PreviewService preview = new(null!, new TestProfileService(), null!,
-            new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+            new PreviewState(), new DecryptionPasswordRequestState(), new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
         using FakeTransientFileService transient = new();
         ITransientFile unreadable = transient.CreateIncomingFile("unreadable.axx");
         Directory.CreateDirectory(unreadable.FilePath);
@@ -453,7 +453,7 @@ public sealed class PendingFileTests
         DecryptionPasswordRequestState request = new();
         request.Set(encryptedFile);
         PreviewService preview = new(new TestCoreServices(new DirectoryNotFoundException("output failed")),
-            new TestProfileService(), transient, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+            new TestProfileService(), transient, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
 
         await Assert.ThatAsync(async () => await preview.PrepareWithPasswordAsync("password"),
             Throws.TypeOf<DirectoryNotFoundException>().With.Message.EqualTo("output failed"));
@@ -473,7 +473,7 @@ public sealed class PendingFileTests
         await File.WriteAllTextAsync(path, "input");
         request.Set(encryptedFile);
         TestProfileService profile = new() { IsAuthenticated = true };
-        PreviewService preview = new(null!, profile, transient, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService());
+        PreviewService preview = new(null!, profile, transient, new PreviewState(), request, new RunningOperation(new ScriptedUserInterface()), new FakeCrashLogService(), new AnsiEncodingService());
         TestUserInterfaceService userInterface = new();
         GrantCleanupService grantCleanup = new(
             new MobileDataStore(new TestFileService(_directory), new FakeCrashLogService(), new FakeEzLogging(),

@@ -240,7 +240,7 @@ public partial class CacheBrowserPageModel : PageModelBase
             await _fileService.ViewFileAsync(new DecryptedFileInfo(
                 entry.FilePath,
                 entry.DisplayName,
-                FileTypeClassifier.DetectContentType(entry.DisplayName),
+                FileTypeClassifier.ContentTypeFromExtension(entry.DisplayName),
                 entry.Size,
                 PreviewKind.External,
                 FileTimes.UtcNow));

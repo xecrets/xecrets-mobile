@@ -68,7 +68,8 @@ public sealed class PreviewServiceTests
             state,
             new DecryptionPasswordRequestState(),
             new RunningOperation(new ScriptedUserInterface()),
-            new FakeCrashLogService());
+            new FakeCrashLogService(),
+            new AnsiEncodingService());
 
         bool prepared = await preview.PrepareAsync(new LocalReadableFile(encryptedPath, "x.axx"));
 
@@ -157,6 +158,7 @@ public sealed class PreviewServiceTests
         state.SetText(
             new DecryptedFileInfo("", "a.txt", "text/plain", decrypted.Length, PreviewKind.Text, FileTimes.UtcNow),
             [.. decrypted],
+            Encoding.Unicode,
             EncryptedWithParameters.Empty);
 
         DecryptedFileInfo file = await preview.MaterializeAsync();
@@ -179,10 +181,11 @@ public sealed class PreviewServiceTests
         state.SetText(
             new DecryptedFileInfo("", "a.txt", "text/plain", 0, PreviewKind.Text, FileTimes.UtcNow),
             [.. Encoding.Unicode.Preamble, .. Encoding.Unicode.GetBytes("text")],
+            Encoding.Unicode,
             EncryptedWithParameters.Empty);
 
         byte[] utf8 = new UTF8Encoding(false).GetBytes("Räksmörgås");
-        state.UpdateText([.. utf8]);
+        state.UpdateText([.. utf8], new UTF8Encoding(false));
         DecryptedFileInfo file = await preview.MaterializeAsync();
 
         Assert.That(await File.ReadAllBytesAsync(file.FilePath), Is.EqualTo(utf8));
@@ -213,6 +216,7 @@ public sealed class PreviewServiceTests
         state.SetText(
             new DecryptedFileInfo("", new string('a', 300), "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow),
             "text"u8.ToArray(),
+            new UTF8Encoding(false),
             EncryptedWithParameters.Empty);
 
         await Assert.ThatAsync(async () => await preview.MaterializeAsync(), Throws.InstanceOf<IOException>());
@@ -228,6 +232,7 @@ public sealed class PreviewServiceTests
         state.SetText(
             new DecryptedFileInfo("", "a.txt", "text/plain", 4, PreviewKind.Text, FileTimes.UtcNow),
             plaintext,
+            new UTF8Encoding(false),
             EncryptedWithParameters.Empty);
 
         state.Clear();
@@ -244,7 +249,8 @@ public sealed class PreviewServiceTests
             state,
             new DecryptionPasswordRequestState(),
             new RunningOperation(new ScriptedUserInterface()),
-            new FakeCrashLogService());
+            new FakeCrashLogService(),
+            new AnsiEncodingService());
 
     private async Task<LocalReadableFile> CreateEncryptedAsync(string originalName, string contents)
     {

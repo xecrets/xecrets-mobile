@@ -44,9 +44,47 @@ public partial class DebugPageModel(
     ICrashTestService crashTestService,
     IFileService fileService,
     IPreviewService previewService,
+    IAnsiEncodingService ansiEncodingService,
     IUserInterfaceService userInterfaceService)
     : PageModelBase(userInterfaceService)
 {
+    // The ANSI code pages that can be used instead of the default one, to test text in other code pages, with 0 for the
+    // default one, whose name is completed with its code page.
+    private static readonly (int CodePage, string Name)[] _ansiCodePages =
+    [
+        (0, "Default"),
+        (1252, "1252 – Western European"),
+        (1250, "1250 – Central European"),
+        (1251, "1251 – Cyrillic"),
+        (1253, "1253 – Greek"),
+        (1254, "1254 – Turkish"),
+        (1255, "1255 – Hebrew"),
+        (1256, "1256 – Arabic"),
+        (1257, "1257 – Baltic"),
+        (1258, "1258 – Vietnamese"),
+        (874, "874 – Thai"),
+        (932, "932 – Japanese (Shift_JIS)"),
+        (936, "936 – Simplified Chinese (GBK)"),
+        (949, "949 – Korean"),
+        (950, "950 – Traditional Chinese (Big5)"),
+    ];
+
+    /// <summary>
+    /// The names of the ANSI code pages that can be used, the default one telling which one that is.
+    /// </summary>
+    public IList<string> AnsiCodePageNames { get; } = [.. _ansiCodePages.Select(codePage =>
+        codePage.CodePage == 0 ? $"{codePage.Name} ({ansiEncodingService.DefaultCodePage})" : codePage.Name)];
+
+    /// <summary>
+    /// The index in <see cref="AnsiCodePageNames"/> of the ANSI code page that text without a byte order mark that is
+    /// not UTF-8 is decoded in, until the app is restarted.
+    /// </summary>
+    public int AnsiCodePageIndex
+    {
+        get => Array.FindIndex(_ansiCodePages, codePage => codePage.CodePage == ansiEncodingService.CodePageOverride);
+        set => ansiEncodingService.CodePageOverride = _ansiCodePages[value].CodePage;
+    }
+
     // The files are only written when something is saved, and nothing is saved while the page is shown.
     private bool SettingsJsonExists() => File.Exists(fileService.DataFilePath);
 

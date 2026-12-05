@@ -66,6 +66,7 @@ public static partial class ModelExtensions
         services.AddSingleton<IFileWiper, FileWiper>();
         services.AddSingleton<ITransientFileService, TransientFileService>();
         services.AddSingleton<PreviewState>();
+        services.AddSingleton<IAnsiEncodingService, AnsiEncodingService>();
         services.AddSingleton<IEncryptedState, EncryptedState>();
         services.AddSingleton<DecryptionPasswordRequestState>();
         services.AddSingleton<IFlowContext, FlowContext>();
@@ -122,7 +123,7 @@ public static partial class ModelExtensions
         /// The content type the name tells, also with a number a provider added after the extension.
         /// </summary>
         /// <returns>The MIME type.</returns>
-        public string DetectContentType() => FileTypeClassifier.DetectContentType(name.WithoutCopyNumber());
+        public string ContentTypeFromExtension() => FileTypeClassifier.ContentTypeFromExtension(name.WithoutCopyNumber());
     }
 
     [GeneratedRegex(@"^(.*\.[^.\s]+) \(\d+\)$")]
