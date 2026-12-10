@@ -240,15 +240,15 @@ Nothing floats on "latest"; each pin has one authoritative location:
 | .NET workload set (Android/iOS SDKs, MAUI) | `global.json` → `sdk.workloadVersion`               | `dotnet workload --version`               |
 | MAUI package version                       | `Xecrets.Mobile.csproj` (`Microsoft.Maui.Controls`) | —                                         |
 | Xcode                                      | `.xcode-version`                                    | `xcodebuild -version`                     |
-| Runner images                              | `ci.yml` (`ubuntu-24.04`, `macos-26`)               | —                                         |
+| Runner images                              | `ci.yml` (`runs-on` of each job)                    | —                                         |
 | Actions                                    | `ci.yml`, full commit SHAs                          | Dependabot PRs (`.github/dependabot.yml`) |
-| JDK                                        | `ci.yml` (`setup-java`, Temurin 21)                 | `java -version`                           |
+| JDK                                        | `ci.yml` (`setup-java`)                             | `java -version`                           |
 
 When you update the .NET SDK or workloads locally, update `global.json` in the same
 commit (note the sibling repos `xecrets-net`, `xecrets-common`,
 `xecrets-localization` and `xecrets-words` pin the same SDK version in their own
 `global.json` files and should be moved together). When you update Xcode, update `.xcode-version` — but first
-verify the version is installed on the `macos-26` image, listed at
+verify the version is installed on the runner image of the iOS jobs, as given by `runs-on` in `ci.yml`, listed at
 <https://github.com/actions/runner-images>.
 
 The sibling repositories follow the xecrets-mobile branch being built: each sibling is
