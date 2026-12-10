@@ -55,7 +55,8 @@ internal sealed class KeyboardCloseAccessoryView : UIView
     /// </summary>
     /// <param name="textField">The text field, whose keyboard the button closes.</param>
     public KeyboardCloseAccessoryView(UITextField textField)
-        : base(new CGRect(0, 0, UIScreen.MainScreen.Bounds.Width, AccessoryHeight))
+        // The keyboard sets the width of its accessory view, so only the height is given here.
+        : base(new CGRect(0, 0, 0, AccessoryHeight))
     {
         // The text field holds this view, so it is held weakly here.
         WeakReference<UITextField> weakTextField = new(textField);

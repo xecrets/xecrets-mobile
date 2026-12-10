@@ -166,7 +166,7 @@ internal abstract class AppleServices : PlatformServicesBase
 
     private static void ConfigureSensitiveText(IUITextInputTraits platformView)
     {
-        if (OperatingSystem.IsIOSVersionAtLeast(17) || OperatingSystem.IsMacCatalyst())
+        if (OperatingSystem.IsIOSVersionAtLeast(17) || OperatingSystem.IsMacCatalystVersionAtLeast(17))
         {
             platformView.SetInlinePredictionType(UITextInlinePredictionType.No);
         }
